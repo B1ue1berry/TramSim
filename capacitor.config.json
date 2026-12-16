@@ -1,0 +1,8 @@
+{
+  "appId": "ru.tramsim.game",
+  "appName": "TramSim",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

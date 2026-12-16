@@ -1,0 +1,19 @@
+{
+  "name": "tram-sim",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Трамвайный симулятор",
+  "scripts": {
+    "prepare-web": "node scripts/prepare-web.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/core": "^6.1.0",
+    "@fontsource/fira-sans": "^5.0.0",
+    "@fontsource/fira-sans-extra-condensed": "^5.0.0",
+    "three": "0.128.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.0"
+  }
+}
