@@ -1,0 +1,52 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Разложить файлы по папкам
+        run: |
+          mkdir -p www scripts
+          mv index.html www/index.html
+          mv prepare-web.js patch-android.js scripts/
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Установить зависимости
+        run: npm install
+
+      - name: Подготовить игру (three.js и шрифты)
+        run: node scripts/prepare-web.js
+
+      - name: Создать проект Android
+        run: npx cap add android
+
+      - name: Альбомный режим, полный экран, название
+        run: node scripts/patch-android.js
+
+      - name: Скопировать игру в Android
+        run: npx cap sync android
+
+      - name: Собрать APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Сохранить APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: tram-sim-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
