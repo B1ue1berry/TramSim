@@ -46,14 +46,14 @@ body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--text);o
 .lim{width:54px;height:54px;border-radius:50%;background:#fff;color:#111;border:6px solid var(--red);box-sizing:border-box;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:24px}
 .lim.over{animation:blink .5s steps(2) infinite}
 @keyframes blink{50%{background:#ffd9d4}}
-.stopcard{pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:min(360px,100%);box-sizing:border-box;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.stopcard .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.stopcard .label{font-size:12px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
-.stopcard .name{font-family:var(--display);font-size:24px;font-weight:700;line-height:1.1;margin-top:2px}
-.stopcard .dist{font-family:var(--display);font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--signal)}
-.bar{height:6px;border-radius:3px;background:rgba(233,238,242,.14);margin-top:8px;overflow:hidden}
+.stopcard{pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:5px 9px;width:min(224px,100%);box-sizing:border-box;opacity:.88;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.stopcard .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.stopcard .label{font-size:9.5px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.stopcard .name{font-family:var(--display);font-size:16px;font-weight:600;line-height:1.1;margin-top:1px}
+.stopcard .dist{font-family:var(--display);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--signal);white-space:nowrap}
+.bar{height:3px;border-radius:3px;background:rgba(233,238,242,.14);margin-top:4px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--signal);transition:width .15s linear}
-.stats{display:flex;gap:16px;margin-top:8px;font-size:13px;color:var(--mute)}
+.stats{display:flex;gap:10px;margin-top:4px;font-size:10.5px;color:var(--mute)}
 .stats b{color:var(--paper);font-weight:600;font-variant-numeric:tabular-nums}
 #toast{position:absolute;left:50%;top:max(84px,calc(env(safe-area-inset-top,0px) + 76px));transform:translate(-50%,-8px);opacity:0;transition:opacity .2s,transform .2s;background:rgba(14,21,28,.9);border:1px solid var(--line);border-left:4px solid var(--signal);border-radius:8px;padding:10px 16px;max-width:min(420px,calc(100vw - 32px));text-align:left;font-size:15px;font-weight:500;pointer-events:none;z-index:5}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -121,6 +121,17 @@ body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--text);o
 .btn.sw small{font-family:var(--text);font-size:12px;font-weight:500;color:var(--mute);letter-spacing:0}
 .btn.warn{border-color:var(--red)}
 .btn.warn small{color:#ffb4ab}
+.bottom{align-items:flex-end}
+.ctrl{pointer-events:auto;touch-action:none;display:flex;flex-direction:column;width:132px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:2px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ctrl .row{height:22px;display:flex;align-items:center;padding:0 9px;border-radius:6px;font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.03em;color:var(--mute);background:rgba(233,238,242,.05);cursor:pointer}
+.ctrl .row.go.fill{background:rgba(98,185,125,.28);color:var(--paper)}
+.ctrl .row.br.fill{background:rgba(207,59,47,.3);color:var(--paper)}
+.ctrl .row.zero{margin:3px 0}
+.ctrl .row.on{background:var(--signal);color:#1a1405}
+.ctrl .row.em{color:#ffb4ab;border:1px solid rgba(207,59,47,.6)}
+.ctrl .row.em.on{background:var(--red);color:#fff}
+#doorBtn{min-height:56px;min-width:150px}
+@media (max-height:420px){.ctrl .row{height:19px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){.lim.over{animation:none}}
 @media (max-height:480px){.speed span{font-size:56px}.ctl{min-height:84px}.lever{height:70px}}
 </style>
@@ -149,12 +160,8 @@ body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--text);o
     </div>
   </div>
   <div class="bottom">
-    <button class="ctl brake" id="brake">Тормоз<small>удерживайте</small></button>
-    <div class="center">
-      <div class="lever" id="lever"><em>тяга</em><i id="leverFill"></i><em class="b">тормоз</em></div>
-      <button class="btn" id="doorBtn">Двери</button>
-    </div>
-    <button class="ctl gas" id="gas">Тяга<small>удерживайте</small></button>
+    <button class="btn" id="doorBtn">Двери</button>
+    <div class="ctrl" id="ctrl" aria-label="Контроллер машиниста"></div>
   </div>
 </div>
 
@@ -904,7 +911,7 @@ var P1={x:0,z:0,h:0},P2={x:0,z:0,h:0},V3=new THREE.Vector3(),V4=new THREE.Vector
 
 function resetState(){
   SW.forEach(function(s){s.state=0});refreshSwitchSigns();
-  S={d:STOPS.depot.off-.3,path:[eA],cum:[0],v:0,a:0,c:0,doors:0,doorTarget:0,emg:false,emgUsed:false,
+  S={d:STOPS.depot.off-.3,path:[eA],cum:[0],v:0,a:0,c:0,n:0,nf:0,bf:0,doors:0,doorTarget:0,emg:false,emgUsed:false,
      stops:ROUTES[routeId].stops.map(function(id){return STOPS[id]}),target:1,served:[true],dwell:0,dwellDone:true,
      score:0,pen:0,pax:0,done:false,offRoute:false,warned:{},stopRes:[],t:0,rideT:0,wheelAng:0};
 }
@@ -999,7 +1006,7 @@ function toggleDoors(){
     toast('Двери закрыты. Можно ехать','ok');return;
   }
   if(S.v>.3){toast('Двери открываются только после остановки','bad');return}
-  S.v=0;S.doorTarget=1;
+  S.v=0;S.doorTarget=1;if(S.n>0)setNotch(0);
   var idx=S.target;
   if(idx<S.stops.length&&!S.served[idx]){
     var dd=stopDist(idx),e=dd===null?99:-dd;
@@ -1028,16 +1035,20 @@ function finish(){
 /* ---------- Update ---------- */
 function update(dt){
   S.t+=dt;if(!S.done)S.rideT+=dt;
-  var gas=hold.gas,br=hold.brake;
-  S.emg=hold.emg;if(S.emg)S.emgUsed=true;
-  if(gas&&!br)S.c=Math.min(1,S.c+dt*(S.c<0?3:1.0));
-  else if(br)S.c=Math.max(-1,S.c-dt*(S.c>0?4:1.6));
-  else{S.c+=(0-S.c)*Math.min(1,dt*3);if(Math.abs(S.c)<.01)S.c=0}
+  S.emg=S.n<=-4;if(S.emg)S.emgUsed=true;
+  /* controller: smoothed traction level (0..5) and brake level (0..1) */
+  var tn=S.n>0?S.n:0,tb=S.n<0?Math.min(3,-S.n)/3:0;
+  S.nf+=Math.max(-6*dt,Math.min(2.2*dt,tn-S.nf));
+  if(S.emg)S.bf=1;else S.bf+=Math.max(-3*dt,Math.min(1.6*dt,tb-S.bf));
+  if(S.nf<.001)S.nf=0;if(S.bf<.001)S.bf=0;
+  S.c=S.nf/5-S.bf;
 
   var doorsBlock=S.doorTarget>0||S.doors>.02,a=0;
-  if(S.emg)a=-2.8;
-  else if(S.c<-.001)a=S.c*1.35;
-  else if(S.c>.001&&!doorsBlock){var f=Math.max(.12,1-S.v/VMAX*.9);a=S.c*1.15*f}
+  if(S.nf>0&&!doorsBlock){
+    var vc=lerpTab(NOTCH_V,S.nf)/3.6,r=S.v/vc;
+    a+=lerpTab(NOTCH_A,S.nf)*Math.max(0,1-r*r);
+  }
+  a-=S.emg?2.8:S.bf*1.35;
   if(doorsBlock)a=-3;
   if(S.v>0)a-=.05+.0007*S.v*S.v;
   S.v=Math.max(0,S.v+a*dt);S.a=a;
@@ -1074,11 +1085,7 @@ function update(dt){
 
   /* HUD */
   $('spd').textContent=Math.round(kmh);
-  var lv=$('lever'),fill=$('leverFill');
-  lv.className='lever'+(S.c<0?' neg':'');
-  var half=45*Math.abs(S.c);
-  fill.style.height=half+'px';fill.style.top=S.c>=0?(46-half)+'px':'46px';
-  $('gas').classList.toggle('on',hold.gas);$('brake').classList.toggle('on',hold.brake);
+  updateCtrl();
   var db=$('doorBtn');db.classList.toggle('open',S.doorTarget===1);
   db.textContent=S.doorTarget?(S.dwellDone?'Закрыть двери':'Посадка…'):'Открыть двери';
   $('score').textContent=Math.round(S.score);$('pen').textContent=Math.round(S.pen);$('pax').textContent=S.pax;
@@ -1114,11 +1121,37 @@ function update(dt){
 }
 
 /* ---------- Input ---------- */
-function bindHold(el,key){
-  el.addEventListener('pointerdown',function(e){hold[key]=true;try{el.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
-  ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){el.addEventListener(ev,function(){hold[key]=false})});
+/* ---------- Driver's controller: notches ---------- */
+var NOTCH_A=[0,.35,.6,.85,1.0,1.15],NOTCH_V=[20,20,32,44,54,62];
+function lerpTab(t,x){var i=Math.min(5,Math.floor(x)),j=Math.min(5,i+1);return t[i]+(t[j]-t[i])*(x-i)}
+var CTRL_ROWS=[[5,'Ход 5','go'],[4,'Ход 4','go'],[3,'Ход 3','go'],[2,'Ход 2','go'],[1,'Ход 1','go'],[0,'Ноль','zero'],[-1,'Тормоз 1','br'],[-2,'Тормоз 2','br'],[-3,'Тормоз 3','br'],[-4,'Экстренный','em']];
+(function(){var s='';CTRL_ROWS.forEach(function(r){s+='<div class="row '+r[2]+'" data-n="'+r[0]+'">'+r[1]+'</div>'});$('ctrl').innerHTML=s})();
+function setNotch(n){
+  if(mode!=='play')return;
+  n=Math.max(-4,Math.min(5,n));
+  if(n>0&&(S.doorTarget||S.doors>.02)){toast('Двери открыты: тяга заблокирована','bad');return}
+  S.n=n;
 }
-bindHold($('gas'),'gas');bindHold($('brake'),'brake');
+var lastN=null;
+function updateCtrl(){
+  if(lastN===S.n)return;lastN=S.n;
+  var rows=$('ctrl').children;
+  for(var i=0;i<CTRL_ROWS.length;i++){
+    var n=CTRL_ROWS[i][0],cls='row '+CTRL_ROWS[i][2];
+    if(n===S.n)cls+=' on';
+    else if((n>0&&n<S.n)||(n<0&&n>S.n&&n>-4))cls+=' fill';
+    rows[i].className=cls;
+  }
+}
+function ctrlPick(e){
+  var el=document.elementFromPoint(e.clientX,e.clientY),r=el&&el.closest?el.closest('.row'):null;
+  if(r)setNotch(parseInt(r.getAttribute('data-n'),10));
+}
+var ctrlDown=false;
+$('ctrl').addEventListener('pointerdown',function(e){ctrlDown=true;try{$('ctrl').setPointerCapture(e.pointerId)}catch(_){}ctrlPick(e);e.preventDefault()});
+$('ctrl').addEventListener('pointermove',function(e){if(ctrlDown)ctrlPick(e)});
+['pointerup','pointercancel'].forEach(function(ev){$('ctrl').addEventListener(ev,function(){ctrlDown=false})});
+
 $('doorBtn').addEventListener('click',toggleDoors);
 $('cam').addEventListener('click',function(){camMode=(camMode+1)%3;applyCam(true)});
 $('menuBtn').addEventListener('click',function(){setMode('menu')});
@@ -1131,20 +1164,21 @@ $('sprev').addEventListener('click',function(){setTram(tramIdx-1);refreshSelect(
 $('snext').addEventListener('click',function(){setTram(tramIdx+1);refreshSelect()});
 $('goBtn').addEventListener('click',function(){
   setTram(tramIdx);setMode('play');
-  toast('Маршрут '+routeId+'. Удерживайте «Тяга», остановитесь у жёлтой метки и откройте двери. Стрелки переводите кнопкой сверху.','');
+  toast('Маршрут '+routeId+'. Поставьте контроллер на Ход 1–5, тормозите позициями Тормоз 1–3. Остановитесь у жёлтой метки и откройте двери.','');
 });
 $('again').addEventListener('click',function(){$('end').className='';resetState();applyCam(true)});
-var KEYS={w:'gas',arrowup:'gas',s:'brake',arrowdown:'brake',' ':'emg'};
 window.addEventListener('keydown',function(e){
   var k=e.key.toLowerCase();
-  if(KEYS[k]){if(mode==='play')hold[KEYS[k]]=true;e.preventDefault();return}
+  if(k===' '||k==='arrowup'||k==='arrowdown')e.preventDefault();
   if(e.repeat||mode!=='play')return;
-  if(k==='e'||k==='у')toggleDoors();
+  if(k==='w'||k==='arrowup'||k==='ц')setNotch(S.n+1);
+  else if(k==='s'||k==='arrowdown'||k==='ы')setNotch(S.n-1);
+  else if(k===' ')setNotch(-4);
+  else if(k==='x'||k==='0'||k==='ч')setNotch(0);
+  else if(k==='e'||k==='у')toggleDoors();
   else if(k==='q'||k==='й')toggleSwitch();
   else if(k==='c'||k==='с'){camMode=(camMode+1)%3;applyCam(true)}
 });
-window.addEventListener('keyup',function(e){var k=e.key.toLowerCase();if(KEYS[k])hold[KEYS[k]]=false});
-window.addEventListener('blur',function(){hold.gas=hold.brake=hold.emg=false});
 
 function resize(){
   var a=$('app'),w=a.clientWidth,h=a.clientHeight;if(!w||!h)return;
@@ -1163,7 +1197,7 @@ function refreshSelect(){
   $('routes').innerHTML=r;
 }
 function setMode(m){
-  mode=m;hold.gas=hold.brake=hold.emg=false;
+  mode=m;
   $('menu').hidden=m!=='menu';$('select').hidden=m!=='select';$('hud').hidden=m!=='play';
   if(m!=='play'){$('end').className='';$('toast').className=''}
   if(m==='menu')resetState();
